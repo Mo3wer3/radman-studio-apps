@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>EMBER WING</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#160b2e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;display:block}
+.hidden{display:none!important}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5;background:radial-gradient(ellipse at 50% 38%,rgba(255,122,24,.16),rgba(10,4,28,.42) 62%,rgba(6,2,18,.72))}
+h1.title{font-size:clamp(44px,13vw,84px);font-weight:900;letter-spacing:.04em;line-height:.95;background:linear-gradient(180deg,#fff6c9,#ffb02e 45%,#ff5a1f 78%,#d81b60);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,110,20,.55))}
+.tag{margin-top:10px;font-size:clamp(14px,4vw,19px);font-weight:700;color:#ffe9c4;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.howline{margin-top:6px;font-size:clamp(12px,3.4vw,15px);font-weight:600;color:#cfc4ff}
+.record{margin-top:16px;padding:7px 18px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06));border:1px solid rgba(255,210,140,.55);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5),0 0 18px rgba(255,140,30,.35);font-weight:800;font-size:14px;color:#ffe9c4}
+.btn{cursor:pointer;border:0;border-radius:999px;font-weight:900;letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#ffb02e,#ff5a1f 60%,#e63e12);box-shadow:0 10px 26px rgba(255,90,20,.45),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.22);padding:16px 52px;font-size:24px;margin-top:22px;transition:transform .08s}
+.btn:active{transform:scale(.96)}
+.btn.small{padding:11px 26px;font-size:15px;margin-top:12px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border:1px solid rgba(255,220,170,.6);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+h2.big{font-size:clamp(34px,10vw,58px);font-weight:900;letter-spacing:.03em;color:#fff3d6;text-shadow:0 4px 22px rgba(255,110,20,.65)}
+.stars{font-size:44px;letter-spacing:8px;color:#ffd23e;text-shadow:0 0 18px rgba(255,190,40,.8);margin-top:8px}
+.stats{margin-top:12px;font-size:17px;font-weight:700;color:#ffe9c4;line-height:1.55}
+.ver{position:fixed;right:10px;bottom:8px;font-size:11px;color:rgba(255,255,255,.55);z-index:6;font-weight:700}
+#hud{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 14px;pointer-events:none}
+.pill{white-space:nowrap;pointer-events:auto;padding:7px 14px;border-radius:999px;background:rgba(18,6,38,.55);border:1px solid rgba(255,210,140,.45);font-weight:900;font-size:15px;color:#ffe9c4;}
+button.pill{cursor:pointer;color:#ffe9c4;font-family:inherit}
+#combo{color:#ffd23e}
+#toast{position:fixed;top:18%;left:0;right:0;text-align:center;z-index:4;font-size:clamp(24px,7vw,40px);font-weight:900;color:#ffd23e;text-shadow:0 3px 18px rgba(255,120,20,.8);pointer-events:none;opacity:0;transition:opacity .15s}
+#hint{position:fixed;bottom:9%;left:0;right:0;text-align:center;z-index:4;font-size:clamp(15px,4.4vw,20px);font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.75);pointer-events:none}
+.howbox{max-width:440px;text-align:left;font-size:16px;line-height:1.6;font-weight:600;color:#ffe9c4;background:rgba(18,6,38,.6);border:1px solid rgba(255,210,140,.4);border-radius:20px;padding:18px 22px;margin-top:16px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden">
+  <div class="pill" id="hudLevel">LEVEL 1</div>
+  <div class="pill" id="combo"></div>
+  <div class="pill" id="hudScore">0</div>
+  <button class="pill" id="pauseBtn" aria-label="Pause">❚❚</button>
+</div>
+<div id="toast"></div>
+<div id="hint" class="hidden">HOLD TO CLIMB • RELEASE TO DIVE</div>
+
+<div id="home" class="panel">
+  <h1 class="title">EMBER<br>WING</h1>
+  <div class="tag">One phoenix. 100 rings of fire. One crash — back to Level 1.</div>
+  <div class="howline">HOLD to climb • RELEASE to dive • thread every ring</div>
+  <div class="record hidden" id="record"></div>
+  <button class="btn" id="playBtn">▶ PLAY</button>
+  <div class="row">
+    <button class="btn small" id="skinBtn">SKIN: EMBER</button>
+    <button class="btn small" id="howBtn">HOW TO PLAY</button>
+    <button class="btn small" id="soundBtn">SOUND ON</button>
+  </div>
+  <div class="howline" id="dailyLine"></div>
+</div>
+
+<div id="how" class="panel hidden">
+  <h2 class="big">HOW TO PLAY</h2>
+  <div class="howbox">
+    🔥 <b>Hold</b> anywhere (or SPACE) — your phoenix climbs.<br>
+    🕊️ <b>Release</b> — she dives and gains speed.<br>
+    ⭕ Fly through every <b>fire ring</b>. Dead-centre = PERFECT, chains your combo.<br>
+    ✨ Grab <b>embers</b> for points and a <b>shield</b> to survive one crash.<br>
+    🌪️ Wind rises from Level 20. Rings start moving at Level 35.<br>
+    👑 A boss flight every 10 levels. 100 levels, one difficulty curve.<br>
+    💥 Crash at any level and the run restarts from <b>Level 1</b> — your best record and stars stay saved.
+  </div>
+  <button class="btn" id="howBack">GOT IT</button>
+</div>
+
+<div id="clear" class="panel hidden">
+  <h2 class="big" id="clearTitle">LEVEL CLEAR!</h2>
+  <div class="stars" id="clearStars">★★★</div>
+  <div class="stats" id="clearStats"></div>
+  <button class="btn" id="nextBtn">NEXT LEVEL ▶</button>
+  <button class="btn small" id="clearHome">HOME</button>
+</div>
+
+<div id="over" class="panel hidden">
+  <h2 class="big" id="overTitle">CRASHED!</h2>
+  <div class="stats" id="overStats"></div>
+  <button class="btn" id="againBtn">START AGAIN — LEVEL 1</button>
+  <button class="btn small" id="overHome">HOME</button>
+</div>
+
+<div id="pause" class="panel hidden">
+  <h2 class="big">PAUSED</h2>
+  <button class="btn" id="resumeBtn">RESUME</button>
+  <button class="btn small" id="pauseHome">HOME</button>
+</div>
+<div class="ver">EMBER WING v1.0</div>
+
+<script>
+"use strict";
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let W=0,H=0,S=1,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';S=Math.max(.55,Math.min(1.25,Math.min(W/430,H/844)));}
+addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- save (Remix cloud; in-memory fallback) ---------- */
+let save={best:0,bestLevel:0,stars:[],skin:0,daily:"",runs:0};
+let sdk=null;
+function persist(){try{if(sdk&&sdk.singlePlayer&&sdk.singlePlayer.actions)sdk.singlePlayer.actions.saveGameState({gameState:save});}catch(e){}}
+async function initSDK(){
+  try{
+    if(window.RemixSDK){sdk=window.RemixSDK;
+      if(sdk.ready)await sdk.ready();
+      const gs=sdk.gameState;
+      if(gs&&typeof gs==='object')save=Object.assign(save,gs);
+      if(sdk.onToggleMute)sdk.onToggleMute(d=>{muted=!!(d&&d.muted);syncSoundBtn();});
+      if(sdk.onPlayAgain)sdk.onPlayAgain(()=>startRun());
+    }
+  }catch(e){}
+  refreshHome();
+}
+function totalStars(){return (save.stars||[]).reduce((a,b)=>a+(b||0),0);}
+
+/* ---------- audio (synth, no assets) ---------- */
+let AC=null,muted=false;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f0,f1,dur,type,vol){if(muted)return;const ac=audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),ac.currentTime+dur);g.gain.setValueAtTime(vol||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}
+const sfx={ring:c=>tone(660+c*40,990+c*40,.16,'triangle',.14),perfect:c=>{tone(880+c*50,1320+c*50,.2,'triangle',.16);tone(1320,1760,.22,'sine',.1);},
+ember:()=>tone(1180,1560,.12,'sine',.09),shield:()=>tone(520,780,.25,'triangle',.14),
+crash:()=>tone(220,40,.5,'sawtooth',.18),clear:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,f,.28,'triangle',.14),i*110));},
+flap:()=>tone(300,520,.09,'sine',.05)};
+
+/* ---------- levels: one progressive curve, no selector ---------- */
+function levelCfg(l){
+  const t=(l-1)/99, boss=l%10===0;
+  return {level:l,boss,
+    rings:Math.round(lerp(6,24,t))+(boss?4:0),
+    speed:lerp(235,395,t),            // px/s at S=1
+    gap:lerp(315,195,t),              // ring opening height at S=1
+    interval:lerp(1.45,1.08,t),       // seconds between rings
+    wind:l>=20?lerp(60,190,(l-20)/80):0,
+    moveAmp:l>=35?lerp(14,40,(l-35)/65):0,
+    theme:Math.floor((l-1)/10)};
+}
+const THEMES=[ // sky top, sky bottom, pillar, ring
+ ['#2a1052','#ff7a3c','#3b1d63','#ffb02e'],['#0b2a5b','#ff9a5c','#123a6e','#ffd23e'],
+ ['#123524','#ffb35c','#1d4a33','#ffe066'],['#3d0a3a','#ff5a7a','#52124e','#ffb02e'],
+ ['#0a2e3d','#5ce0c8','#11424f','#ffe066'],['#40260a','#ffcf5c','#5a3a12','#ff8a3c'],
+ ['#1a1a4d','#8a7aff','#2a2a6e','#ffd23e'],['#0d3d2e','#7affc4','#155040','#ffb02e'],
+ ['#4d0d1a','#ff7a5c','#63182a','#ffe066'],['#12082e','#ff3c8a','#24104d','#ffd23e']];
+const SKINS=[{name:'EMBER',need:0,body:'#ff8a2a',wing:'#ff5a1f',crest:'#ffd23e'},
+ {name:'GOLD',need:10,body:'#ffd23e',wing:'#ffaa00',crest:'#fff3c4'},
+ {name:'ROSE',need:25,body:'#ff5a8a',wing:'#d81b60',crest:'#ffd1e3'},
+ {name:'JADE',need:50,body:'#2ee6a8',wing:'#0d9e74',crest:'#d2ffe9'},
+ {name:'VOID',need:90,body:'#8a7aff',wing:'#5a3ce0',crest:'#e3ddff'}];
+
+/* ---------- state ---------- */
+let mode='home'; // home | play | clear | over | pause | how
+let level=1,score=0,combo=0,bestCombo=0,perfects=0,embersGot=0,ringsDone=0,shield=false;
+let bird={x:0,y:0,vy:0,rot:0},holding=false,gates=[],parts=[],trail=[],scroll=0,time=0,shake=0,finishT=0,autopilot=false,gameOverSent=false;
+let toastT=null;
+function toast(txt){const el=$('toast');el.textContent=txt;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,900);}
+function show(id){['home','how','clear','over','pause'].forEach(p=>$(p).classList.toggle('hidden',p!==id));$('hud').classList.toggle('hidden',!(mode==='play'||mode==='pause'));}
+function refreshHome(){
+  const ts=totalStars(),rec=$('record');
+  if(save.best>0||ts>0){rec.classList.remove('hidden');rec.textContent='★ '+ts+'   •   BEST '+save.best+'   •   DEEPEST LEVEL '+Math.max(1,save.bestLevel);}
+  else rec.classList.add('hidden');
+  const sk=SKINS[save.skin]||SKINS[0];
+  $('skinBtn').textContent='SKIN: '+sk.name+(ts<sk.need?' (★'+sk.need+')':'');
+  const today=new Date().toISOString().slice(0,10);
+  $('dailyLine').textContent=save.daily===today?'🔥 Daily Ember earned today — come back tomorrow!':'🔥 Clear any level today to earn your Daily Ember';
+}
+function buildLevel(l){
+  const cfg=levelCfg(l),rnd=mulberry(l*7919+13);
+  const gap=cfg.gap*S, spacing=cfg.speed*S*cfg.interval;
+  const maxDelta=370*S*cfg.interval*.72; // reachable climb/dive between rings
+  gates=[];let prev=H*.5;
+  for(let i=0;i<cfg.rings;i++){
+    const lo=gap/2+64*S,hi=H-gap/2-64*S;
+    let c=i===0?H*.5:clamp(prev+(rnd()*2-1)*maxDelta,lo,hi);
+    c=clamp(c,lo,hi);prev=c;
+    gates.push({x:W*.72+i*spacing,cy:c,baseCy:c,gap,phase:rnd()*6.28,done:false,
+      ember:i>0&&rnd()<.75?{dy:(rnd()*2-1)*gap*.28,got:false}:null,
+      shieldPick:i>0&&i%7===3});
+  }
+  bird={x:W*.28,y:H*.5,vy:0,rot:0};trail=[];parts=[];scroll=0;finishT=0;
+  ringsDone=0;perfects=0;embersGot=0;combo=0;shield=false;
+}
+function startRun(){level=1;score=0;bestCombo=0;gameOverSent=false;save.runs=(save.runs||0)+1;persist();startLevel(1);}
+function startLevel(l){
+  level=l;buildLevel(l);mode='play';holding=false;show(null);
+  $('hint').classList.toggle('hidden',l!==1);
+  updateHUD();
+  const cfg=levelCfg(l);
+  toast(cfg.boss?'👑 BOSS FLIGHT — LEVEL '+l:'LEVEL '+l);
+}
+function updateHUD(){
+  $('hudLevel').textContent='LEVEL '+level+'  •  ⭕ '+ringsDone+'/'+levelCfg(level).rings+(shield?'  🛡️':'');
+  $('hudScore').textContent=score;
+  $('combo').textContent=combo>=2?'COMBO ×'+combo:'';$('combo').style.visibility=combo>=2?'visible':'hidden';
+}
+function burst(x,y,color,n,spd){for(let i=0;i<(n||18);i++){const a=Math.random()*6.28,v=(Math.random()*.7+.3)*(spd||260)*S;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60*S,life:.7,r:(Math.random()*3+2)*S,color});}}
+function crash(why){
+  if(shield){shield=false;burst(bird.x,bird.y,'#7ae0ff',26,320);toast('🛡️ SHIELD SAVED YOU!');sfx.shield();bird.vy=-260*S;bird.y=clamp(bird.y,90*S,H-90*S);shake=8;updateHUD();return;}
+  mode='over';shake=16;burst(bird.x,bird.y,'#ff5a1f',42,380);sfx.crash();
+  if(navigator.vibrate)try{navigator.vibrate(120);}catch(e){}
+  save.best=Math.max(save.best,score);save.bestLevel=Math.max(save.bestLevel,level);persist();
+  if(!gameOverSent){gameOverSent=true;try{if(sdk&&sdk.singlePlayer&&sdk.singlePlayer.actions)sdk.singlePlayer.actions.gameOver({score});}catch(e){}}
+  $('overTitle').textContent=why==='bounds'?'LOST IN THE STORM!':'CRASHED!';
+  $('overStats').innerHTML='You reached <b>Level '+level+'</b> • Score <b>'+score+'</b><br>Best combo ×'+bestCombo+' • Best score '+save.best+'<br>The phoenix rises again — from Level 1.';
+  $('hint').classList.add('hidden');show('over');
+}
+function levelClear(){
+  const cfg=levelCfg(level);
+  const pr=cfg.rings?perfects/cfg.rings:0;
+  const stars=pr>=.65?3:pr>=.35?2:1;
+  save.stars=save.stars||[];save.stars[level-1]=Math.max(save.stars[level-1]||0,stars);
+  save.bestLevel=Math.max(save.bestLevel,level);
+  const today=new Date().toISOString().slice(0,10);
+  const dailyNew=save.daily!==today;save.daily=today;persist();
+  sfx.clear();burst(bird.x,bird.y,'#ffd23e',50,420);
+  if(level>=100){
+    mode='over';save.best=Math.max(save.best,score);persist();
+    if(!gameOverSent){gameOverSent=true;try{if(sdk&&sdk.singlePlayer&&sdk.singlePlayer.actions)sdk.singlePlayer.actions.gameOver({score});}catch(e){}}
+    $('overTitle').textContent='👑 PHOENIX CHAMPION!';
+    $('overStats').innerHTML='All <b>100 levels</b> cleared! Score <b>'+score+'</b><br>Total stars ★'+totalStars()+' • Best combo ×'+bestCombo;
+    $('againBtn').textContent='PLAY AGAIN — LEVEL 1';show('over');return;
+  }
+  mode='clear';
+  $('clearTitle').textContent=cfg.boss?'👑 BOSS FLIGHT CLEAR!':'LEVEL '+level+' CLEAR!';
+  $('clearStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('clearStats').innerHTML='Score <b>'+score+'</b> • Perfect rings '+perfects+'/'+cfg.rings+' • Embers ✨'+embersGot+(dailyNew?'<br>🔥 Daily Ember earned!':'');
+  $('nextBtn').textContent='NEXT LEVEL '+(level+1)+' ▶';
+  $('hint').classList.add('hidden');show('clear');
+}
+
+/* ---------- update ---------- */
+function gateCY(g,cfg){return clamp(g.baseCy+(cfg.moveAmp?Math.sin(time*1.25+g.phase)*cfg.moveAmp*S:0),g.gap/2+34*S,H-g.gap/2-34*S);}
+function update(dt){
+  time+=dt;
+  if(mode!=='play'){parts=parts.filter(p=>(p.life-=dt)>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*S*dt;});return;}
+  const cfg=levelCfg(level);
+  if(autopilot){const g=gates.find(g=>!g.done);if(g){const target=gateCY(g,cfg);holding=bird.y>target+6*S||(bird.y>target-30*S&&bird.vy>140*S);}}
+  const wind=cfg.wind?Math.sin(time*.7)*cfg.wind*S:0;
+  bird.vy+=((holding?-1150:1500)*S+wind)*dt;
+  bird.vy=clamp(bird.vy,-560*S,640*S);
+  bird.y+=bird.vy*dt;
+  bird.rot=lerp(bird.rot,clamp(bird.vy/(700*S),-.55,.8),Math.min(1,dt*8));
+  const diveBoost=bird.vy>320*S?1.18:1;
+  const dx=cfg.speed*S*diveBoost*dt;scroll+=dx;
+  trail.push({x:bird.x-16*S,y:bird.y+4*S,life:.45});
+  if(trail.length>46)trail.shift();
+  trail.forEach(p=>{p.x-=dx;p.life-=dt;});trail=trail.filter(p=>p.life>0);
+  if(holding&&Math.random()<.6)parts.push({x:bird.x-20*S,y:bird.y+8*S,vx:-140*S,vy:90*S,life:.4,r:3*S,color:'#ffb02e'});
+  parts=parts.filter(p=>(p.life-=dt)>0);parts.forEach(p=>{p.x+=p.vx*dt-dx*.4;p.y+=p.vy*dt;p.vy+=500*S*dt;});
+  const r=17*S;
+  if(bird.y<r+6*S||bird.y>H-r-6*S){crash('bounds');return;}
+  for(const g of gates){
+    const prevX=g.x;g.x-=dx;g.cy=gateCY(g,cfg);
+    if(g.ember&&!g.ember.got){
+      const ex=g.x-cfg.speed*S*cfg.interval*.5,ey=g.cy+g.ember.dy;
+      if(Math.hypot(bird.x-ex,bird.y-ey)<34*S){g.ember.got=true;embersGot++;score+=25;burst(ex,ey,'#ffd23e',10,180);sfx.ember();updateHUD();}
+    }
+    if(g.shieldPick&&!g.shieldGot){
+      const ex=g.x,ey=g.cy;
+      if(Math.hypot(bird.x-ex,bird.y-ey)<40*S&&Math.abs(bird.y-ey)<g.gap*.3){g.shieldGot=true;shield=true;toast('🛡️ SHIELD!');sfx.shield();updateHUD();}
+    }
+    if(!g.done&&prevX>bird.x&&g.x<=bird.x){
+      g.done=true;ringsDone++;
+      const off=Math.abs(bird.y-g.cy);
+      if(off<g.gap/2-r*.4){
+        combo++;bestCombo=Math.max(bestCombo,combo);
+        const perfect=off<g.gap*.16;
+        if(perfect){perfects++;score+=150+combo*10;toast('PERFECT ×'+combo);sfx.perfect(combo);burst(bird.x,bird.y,'#ffd23e',22,300);}
+        else{score+=100+combo*10;sfx.ring(combo);burst(bird.x,bird.y,'#ffb02e',12,220);}
+        if(navigator.vibrate)try{navigator.vibrate(perfect?25:10);}catch(e){}
+        updateHUD();
+        if(ringsDone>=cfg.rings)finishT=.85;
+      }else{crash('pillar');return;}
+    }
+  }
+  if(finishT>0){finishT-=dt;if(finishT<=0)levelClear();}
+  if(shake>0)shake=Math.max(0,shake-dt*40);
+}
+
+/* ---------- draw ---------- */
+function drawBird(x,y,rot,scale,flap){
+  const sk=SKINS[save.skin]||SKINS[0];
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(scale,scale);
+  ctx.shadowColor='rgba(255,120,20,.8)';ctx.shadowBlur=10;
+  // tail flames
+  for(let i=0;i<3;i++){ctx.beginPath();const wob=Math.sin(time*14+i*2)*4;
+    ctx.moveTo(-14,2+i*4);ctx.quadraticCurveTo(-34,-4+i*7+wob,-46-Math.sin(time*10+i)*6,2+i*6+wob);
+    ctx.quadraticCurveTo(-30,8+i*4,-14,8+i*3);ctx.closePath();
+    ctx.fillStyle=i===1?'#ffd23e':sk.wing;ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;}
+  // body
+  const bg=ctx.createRadialGradient(-4,-8,4,0,0,26);bg.addColorStop(0,'#fff3c4');bg.addColorStop(.45,sk.body);bg.addColorStop(1,sk.wing);
+  ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,6.29);ctx.fillStyle=bg;ctx.fill();
+  // wing
+  const wa=Math.sin(time*(flap?26:10))*.55-(flap?.25:0);
+  ctx.save();ctx.translate(-2,-4);ctx.rotate(wa);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-16,-26,-34,-30);ctx.quadraticCurveTo(-20,-12,-24,-2);ctx.quadraticCurveTo(-12,4,0,4);ctx.closePath();
+  ctx.fillStyle=sk.wing;ctx.fill();ctx.restore();
+  // head + crest + beak
+  ctx.beginPath();ctx.arc(17,-9,10,0,6.29);ctx.fillStyle=bg;ctx.fill();
+  ctx.strokeStyle=sk.crest;ctx.lineWidth=3.4;ctx.lineCap='round';
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(13-i*3,-16);ctx.quadraticCurveTo(6-i*5,-27-i*2,0-i*6,-29-i*3+Math.sin(time*12+i)*2);ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(25,-11);ctx.lineTo(36,-7);ctx.lineTo(25,-4);ctx.closePath();ctx.fillStyle='#ffb02e';ctx.fill();
+  ctx.beginPath();ctx.arc(19,-11,2.6,0,6.29);ctx.fillStyle='#24102e';ctx.fill();
+  ctx.restore();
+}
+let gradCache={};
+function draw(){
+  const cfg=levelCfg(level),th=THEMES[cfg.theme];
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  const gk=W+'x'+H+'t'+cfg.theme;
+  if(gradCache.k!==gk){const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,th[0]);sky.addColorStop(.62,th[1]);sky.addColorStop(1,'#2a0f2e');
+    const vg2=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.78);
+    vg2.addColorStop(0,'rgba(0,0,0,0)');vg2.addColorStop(1,'rgba(8,2,20,.42)');
+    gradCache={k:gk,sky,vg:vg2};}
+  ctx.fillStyle=gradCache.sky;ctx.fillRect(-20,-20,W+40,H+40);
+  // sun + bloom
+  const sunX=W*.78,sunY=H*.24;
+  const sg=ctx.createRadialGradient(sunX,sunY,8,sunX,sunY,190*S+60);
+  sg.addColorStop(0,'rgba(255,240,190,.95)');sg.addColorStop(.25,'rgba(255,180,80,.55)');sg.addColorStop(1,'rgba(255,120,40,0)');
+  ctx.fillStyle=sg;ctx.fillRect(sunX-260,sunY-260,520,520);
+  ctx.beginPath();ctx.arc(sunX,sunY,42*S+14,0,6.29);ctx.fillStyle='#fff0be';ctx.fill();
+  // stars / embers in sky (procedural, parallax)
+  ctx.fillStyle='rgba(255,235,200,.75)';
+  for(let i=0;i<70;i++){const px=((i*173.3-scroll*.12)%(W+20)+W+20)%(W+20)-10,py=(i*97.7)%(H*.55);ctx.globalAlpha=.25+((i*37)%10)/16;ctx.fillRect(px,py,2,2);}
+  ctx.globalAlpha=1;
+  // mountains (2 parallax layers)
+  for(const[par,base,amp,col]of[[.25,H*.90,70,'rgba(43,18,74,.55)'],[.5,H*.97,90,'rgba(30,10,54,.8)']]){
+    ctx.beginPath();ctx.moveTo(-10,H+10);
+    for(let x=-10;x<=W+30;x+=26){const wx=x+scroll*par;const y=base*1-(Math.sin(wx*.008)*.5+Math.sin(wx*.021+2)*.3+Math.sin(wx*.004+5)*.2+.5)*amp*S-30*S;ctx.lineTo(x,y);}
+    ctx.lineTo(W+20,H+10);ctx.closePath();ctx.fillStyle=col;ctx.fill();
+  }
+  // clouds
+  ctx.fillStyle='rgba(255,220,190,.20)';
+  for(let i=0;i<7;i++){const cx=(((i*311-scroll*.35)%(W+240))+(W+240))%(W+240)-120,cy=60*S+(i*83)%(H*.4);
+    ctx.beginPath();ctx.ellipse(cx,cy,58*S,15*S,0,0,6.29);ctx.ellipse(cx+34*S,cy+5*S,42*S,12*S,0,0,6.29);ctx.fill();}
+  if(mode==='home'||mode==='how'){
+    drawBird(W*.5,H*.13+Math.sin(time*2.2)*8*S,Math.sin(time*2.2)*.08,1.35*S,true);
+    requestAnimationFrame(frame);return;
+  }
+  // gates: storm pillars + fire ring
+  for(const g of gates){
+    if(g.x<-90||g.x>W+90)continue;
+    const topH=g.cy-g.gap/2,botY=g.cy+g.gap/2,pw=54*S;
+    for(const[py,ph]of[[-10,topH+10],[botY,H-botY+10]]){
+      const pg=ctx.createLinearGradient(g.x-pw/2,0,g.x+pw/2,0);
+      pg.addColorStop(0,th[2]);pg.addColorStop(.5,'#5a3a8a');pg.addColorStop(1,th[2]);
+      ctx.fillStyle=pg;
+      ctx.beginPath();ctx.roundRect(g.x-pw/2,py,pw,ph,12*S);ctx.fill();
+      ctx.strokeStyle='rgba(255,210,140,.35)';ctx.lineWidth=2;ctx.stroke();
+      // crystal shards
+      ctx.fillStyle='rgba(190,160,255,.5)';
+      for(let i=0;i<4;i++){const sy=py+((i*137+g.phase*40)%Math.max(40,ph-20))+10;if(sy<py+ph-14){ctx.beginPath();ctx.moveTo(g.x-10*S,sy);ctx.lineTo(g.x,sy-16*S);ctx.lineTo(g.x+10*S,sy);ctx.closePath();ctx.fill();}}
+    }
+    // ring (emissive bloom)
+    ctx.save();ctx.shadowColor=th[3];ctx.shadowBlur=g.done?4:12;
+    ctx.strokeStyle=g.done?'rgba(255,220,150,.45)':th[3];ctx.lineWidth=7*S;
+    ctx.beginPath();ctx.ellipse(g.x,g.cy,30*S,g.gap/2,0,0,6.29);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,240,.9)';ctx.lineWidth=2.4*S;
+    ctx.beginPath();ctx.ellipse(g.x,g.cy,30*S,g.gap/2,0,0,6.29);ctx.stroke();ctx.restore();
+    if(g.ember&&!g.ember.got){
+      const ex=g.x-cfg.speed*S*cfg.interval*.5,ey=g.cy+g.ember.dy+Math.sin(time*4+g.phase)*5*S;
+      if(ex>-40&&ex<W+40){ctx.save();ctx.shadowColor='#ffd23e';ctx.shadowBlur=16;
+        ctx.beginPath();ctx.arc(ex,ey,9*S,0,6.29);ctx.fillStyle='#ffd23e';ctx.fill();
+        ctx.beginPath();ctx.arc(ex-3*S,ey-3*S,3.4*S,0,6.29);ctx.fillStyle='#fff6c9';ctx.fill();ctx.restore();}
+    }
+    if(g.shieldPick&&!g.shieldGot&&!shield){
+      ctx.save();ctx.shadowColor='#7ae0ff';ctx.shadowBlur=10;
+      ctx.beginPath();ctx.arc(g.x,g.cy,15*S,0,6.29);ctx.strokeStyle='#7ae0ff';ctx.lineWidth=3.4*S;ctx.stroke();
+      ctx.font='900 '+(17*S)+'px system-ui';ctx.textAlign='center';ctx.fillStyle='#dff6ff';ctx.fillText('S',g.x,g.cy+6*S);ctx.restore();
+    }
+  }
+  // wind indicator
+  if(cfg.wind&&mode==='play'){const w=Math.sin(time*.7);ctx.font='900 '+(15*S+4)+'px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(w>0.25?'🌪️ WIND ↓':w<-0.25?'🌪️ WIND ↑':'',W*.5,64*S+18);}
+  // trail
+  for(const p of trail){ctx.beginPath();ctx.arc(p.x,p.y,9*S*p.life*2,0,6.29);ctx.fillStyle='rgba(255,140,40,'+(p.life*.55)+')';ctx.fill();}
+  if(mode!=='over'||shake>0)drawBird(bird.x,bird.y,bird.rot,S*1.15,holding);
+  if(shield){ctx.save();ctx.shadowColor='#7ae0ff';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(bird.x,bird.y,34*S,0,6.29);ctx.strokeStyle='rgba(122,224,255,.85)';ctx.lineWidth=3*S;ctx.stroke();ctx.restore();}
+  for(const p of parts){ctx.globalAlpha=Math.max(0,p.life*1.4);ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);ctx.fillStyle=p.color;ctx.fill();}
+  ctx.globalAlpha=1;
+  // vignette / grade
+  ctx.fillStyle=gradCache.vg;ctx.fillRect(0,0,W,H);
+  requestAnimationFrame(frame);
+}
+let last=performance.now();
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(mode!=='pause')update(dt);draw();}
+requestAnimationFrame(frame);
+
+/* ---------- input ---------- */
+function press(on){if(mode==='play'){if(on&&!holding)sfx.flap();holding=on;$('hint').classList.add('hidden');}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();press(true);});
+addEventListener('pointerup',()=>press(false));
+addEventListener('pointercancel',()=>press(false));
+addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(mode==='home')startRun();else press(true);}
+  if(e.code==='KeyP'||e.code==='Escape')togglePause();
+});
+addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')press(false);});
+function togglePause(){if(mode==='play'){mode='pause';show('pause');}else if(mode==='pause'){mode='play';show(null);}}
+$('playBtn').onclick=()=>{audio();startRun();};
+$('againBtn').onclick=()=>{audio();$('againBtn').textContent='START AGAIN — LEVEL 1';startRun();};
+$('nextBtn').onclick=()=>{audio();startLevel(level+1);};
+$('howBtn').onclick=()=>{mode='how';show('how');};
+$('howBack').onclick=()=>{mode='home';refreshHome();show('home');};
+$('pauseBtn').onclick=togglePause;
+$('resumeBtn').onclick=togglePause;
+const goHome=()=>{mode='home';refreshHome();show('home');$('hint').classList.add('hidden');};
+$('clearHome').onclick=goHome;$('overHome').onclick=goHome;$('pauseHome').onclick=goHome;
+function syncSoundBtn(){$('soundBtn').textContent=muted?'SOUND OFF':'SOUND ON';}
+$('soundBtn').onclick=()=>{muted=!muted;syncSoundBtn();};
+$('skinBtn').onclick=()=>{
+  const ts=totalStars();let n=(save.skin+1)%SKINS.length;
+  if(ts<SKINS[n].need){toast('★'+SKINS[n].need+' TO UNLOCK '+SKINS[n].name);n=0;}
+  save.skin=n;persist();refreshHome();
+};
+refreshHome();show('home');initSDK();
+
+/* ---------- test hooks ---------- */
+window.__test={
+  get mode(){return mode;},get level(){return level;},get score(){return score;},
+  get combo(){return combo;},get ringsDone(){return ringsDone;},get save(){return save;},
+  startGame:startRun,startLevel,setLevel:l=>startLevel(l),
+  setAutopilot:v=>{autopilot=!!v;},
+  crashNow:()=>crash('pillar'),
+  clearNow:()=>{score+=0;levelClear();},
+  levelCfg,
+  validateAll(){const bad=[];
+    for(let l=1;l<=100;l++){const cfg=levelCfg(l);
+      if(cfg.rings<6||cfg.gap<180||cfg.speed>400)bad.push(l+':cfg');
+      // simulate gate generation at S=1, H=844 and check reachability + bounds
+      const rnd=mulberry(l*7919+13),gap=cfg.gap,maxDelta=370*cfg.interval*.72;
+      let prev=422;
+      for(let i=0;i<cfg.rings;i++){const lo=gap/2+64,hi=844-gap/2-64;
+        let c=i===0?422:clamp(prev+(rnd()*2-1)*maxDelta,lo,hi);c=clamp(c,lo,hi);
+        if(Math.abs(c-prev)>maxDelta+1&&i>0)bad.push(l+':reach'+i);
+        if(c<lo-1||c>hi+1)bad.push(l+':bounds'+i);
+        prev=c;}
+    }
+    return{ok:bad.length===0,bad:bad.slice(0,10)};}
+};
+</script>
+</body>
+</html>
