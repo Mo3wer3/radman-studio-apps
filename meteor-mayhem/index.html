@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>METEOR MAYHEM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#070b24;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 26%,rgba(30,41,120,.30),rgba(4,6,26,.80) 80%);z-index:5}
+.hidden{display:none!important}
+h1{font-size:clamp(42px,12vw,70px);font-weight:900;letter-spacing:1px;line-height:.95;text-shadow:0 4px 0 rgba(0,0,0,.45),0 0 38px rgba(249,115,22,.9)}
+h1 .r{color:#fbbf24;text-shadow:0 4px 0 rgba(0,0,0,.45),0 0 38px rgba(251,191,36,.95)}
+.tag{margin-top:10px;font-size:clamp(14px,4vw,18px);font-weight:700;color:#bfdbfe;text-shadow:0 2px 8px #000}
+.how{margin:16px auto 4px;max-width:370px;font-size:14.5px;line-height:1.55;color:#e0e7ff;text-shadow:0 1px 6px #000}
+.btn{margin-top:18px;border:0;cursor:pointer;font:inherit;font-weight:900;font-size:22px;letter-spacing:1px;color:#431407;background:linear-gradient(180deg,#fde68a,#f97316);padding:16px 54px;border-radius:999px;box-shadow:0 6px 0 #9a3412,0 14px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.8);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9a3412,0 8px 18px rgba(0,0,0,.5)}
+.btn.alt{background:linear-gradient(180deg,#93c5fd,#2563eb);color:#eff6ff;box-shadow:0 6px 0 #1e3a8a,0 14px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.7)}
+.small{margin-top:12px;font-size:13px;font-weight:700;color:#fde68a;text-shadow:0 1px 6px #000}
+#record{margin-top:14px;font-size:14px;font-weight:800;color:#fde68a;background:rgba(0,0,0,.42);padding:7px 16px;border-radius:999px;border:1px solid rgba(253,230,138,.5)}
+#skinRow{margin-top:14px;display:flex;gap:8px;align-items:center}
+.skinBtn{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;font-size:15px}
+.skinBtn.sel{border-color:#fff;transform:scale(1.15);box-shadow:0 0 16px rgba(255,255,255,.9)}
+.skinBtn.lock{opacity:.78;filter:grayscale(.55)}
+#skinName{font-size:12.5px;font-weight:800;color:#bfdbfe;margin-top:6px;text-shadow:0 1px 6px #000}
+#hud{position:absolute;top:0;left:0;right:0;z-index:4;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;pointer-events:none}
+#hudTop{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:nowrap}
+.pill{background:rgba(8,10,40,.72);border:1px solid rgba(147,197,253,.45);border-radius:999px;padding:5px 9px;font-weight:900;font-size:12.5px;text-shadow:0 1px 4px #000;white-space:nowrap}
+.pill.warn{color:#fca5a5;border-color:rgba(252,165,165,.8)}
+.iconBtn{pointer-events:auto;border:1px solid rgba(147,197,253,.5);background:rgba(8,10,40,.75);color:#fff;font:inherit;font-weight:900;font-size:13px;border-radius:999px;padding:6px 13px;cursor:pointer}
+#barWrap{position:relative;margin:8px auto 0;max-width:520px;height:24px;background:rgba(0,0,0,.55);border:1px solid rgba(253,230,138,.55);border-radius:999px;overflow:hidden}
+#bar{height:100%;width:0%;background:linear-gradient(90deg,#2563eb,#f97316,#fde68a);transition:width .3s}
+#barText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;letter-spacing:.5px;text-shadow:0 1px 4px #000}
+#combo{position:absolute;top:16%;left:0;right:0;text-align:center;font-weight:900;font-size:clamp(20px,6vw,30px);color:#fde68a;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 24px rgba(249,115,22,.95);z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
+#bossWarn{position:absolute;top:21%;left:0;right:0;text-align:center;font-weight:900;font-size:clamp(18px,5.5vw,26px);color:#fca5a5;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 26px rgba(239,68,68,.95);z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
+#soundBtn{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:6}
+#hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);text-align:center;font-weight:900;font-size:14px;letter-spacing:1px;color:#dbeafe;text-shadow:0 2px 8px #000;z-index:4;pointer-events:none}
+.stars{font-size:52px;letter-spacing:8px;color:#fbbf24;text-shadow:0 0 28px rgba(251,191,36,.95)}
+.stars .off{color:rgba(255,255,255,.25);text-shadow:none}
+h2{font-size:clamp(30px,9vw,46px);font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 28px rgba(249,115,22,.85)}
+.stats{margin-top:10px;font-size:16px;line-height:1.6;color:#e0e7ff;text-shadow:0 1px 6px #000}
+</style></head><body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud" class="hidden">
+  <div id="hudTop">
+    <div class="pill" id="lvlPill">LEVEL 1</div>
+    <div class="pill" id="hearts">♥♥♥</div>
+    <div class="pill" id="timePill">⏱ 36</div>
+    <div class="pill" id="scorePill">0</div>
+    <button class="iconBtn" id="pauseBtn">❚❚</button>
+  </div>
+  <div id="barWrap"><div id="bar"></div><div id="barText">BLASTED 0 / 200</div></div>
+</div>
+<div id="combo"></div>
+<div id="bossWarn">☄️ DOOMSDAY ROCK ☄️</div>
+<div id="hint" class="hidden">TAP THE METEORS — SAVE THE CITY!</div>
+<button class="iconBtn" id="soundBtn">SOUND ON</button>
+
+<div class="panel" id="home">
+  <h1>METEOR<br><span class="r">MAYHEM</span></h1>
+  <div class="tag">☄️ The sky is falling. You are the shield. ☄️</div>
+  <div class="how">Tap meteors to blast them before they smash the city. Chain fast blasts for combo multipliers, crack armored rocks, split the splitters, catch golden comets for +4 seconds — and bring down the DOOMSDAY ROCK every 10 levels. Lose your 3 hearts or run out of time and the run restarts at Level 1.</div>
+  <div id="record">BEST 0 · ★ 0</div>
+  <button class="btn" id="playBtn">▶ PLAY</button>
+  <div id="skinRow"></div>
+  <div id="skinName"></div>
+  <div class="small" id="dailyLine">🛡️ Daily Shield: clear any level today</div>
+</div>
+
+<div class="panel hidden" id="clearPanel">
+  <h2 id="clearTitle">CITY SAVED!</h2>
+  <div class="stars" id="clearStars">★★★</div>
+  <div class="stats" id="clearStats"></div>
+  <button class="btn" id="nextBtn">NEXT LEVEL ▶</button>
+  <button class="btn alt" id="clearHomeBtn">HOME</button>
+</div>
+
+<div class="panel hidden" id="overPanel">
+  <h2>💥 CITY DOWN</h2>
+  <div class="stats" id="overStats"></div>
+  <button class="btn" id="againBtn">START AGAIN — LEVEL 1</button>
+  <button class="btn alt" id="overHomeBtn">HOME</button>
+</div>
+
+<div class="panel hidden" id="pausePanel">
+  <h2>PAUSED</h2>
+  <button class="btn" id="resumeBtn">▶ RESUME</button>
+  <button class="btn alt" id="pauseHomeBtn">HOME</button>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function todayStr(){const d=new Date();return d.getUTCFullYear()+"-"+(d.getUTCMonth()+1)+"-"+d.getUTCDate();}
+
+/* ---------- save (Remix cloud; in-memory fallback, no localStorage) ---------- */
+let save={best:0,bestLevel:0,stars:[],skin:0,daily:"",runs:0,bestCombo:0};
+let sdk=null;
+function persist(){try{if(sdk&&sdk.singlePlayer&&sdk.singlePlayer.actions)sdk.singlePlayer.actions.saveGameState({gameState:save});}catch(e){}}
+async function initSDK(){
+  try{
+    if(window.RemixSDK){sdk=window.RemixSDK;
+      if(sdk.ready)await sdk.ready();
+      const gs=sdk.gameState;
+      if(gs&&typeof gs==='object')save=Object.assign(save,gs);
+      if(sdk.onToggleMute)sdk.onToggleMute(d=>{muted=!!(d&&d.muted);syncSoundBtn();});
+      if(sdk.onPlayAgain)sdk.onPlayAgain(()=>startRun());
+    }
+  }catch(e){}
+  refreshHome();
+}
+function totalStars(){return (save.stars||[]).reduce((a,b)=>a+(b||0),0);}
+
+/* ---------- audio (synth, no assets) ---------- */
+let AC=null,muted=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f0,f1,dur,type,vol){if(muted)return;const ac=audio();if(!ac)return;const t=ac.currentTime;
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';
+  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+  g.gain.setValueAtTime(vol||.14,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);}
+function noiseBurst(dur,vol){if(muted)return;const ac=audio();if(!ac)return;const n=Math.floor(ac.sampleRate*dur);
+  const buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=ac.createBufferSource();src.buffer=buf;
+  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;
+  const g=ac.createGain();g.gain.value=vol||.18;
+  src.connect(f).connect(g).connect(ac.destination);src.start();}
+const sfx={
+  blast(){noiseBurst(.22,.16);tone(320,60,.22,'sawtooth',.10);},
+  crack(){noiseBurst(.1,.1);tone(500,240,.1,'square',.07);},
+  golden(){tone(990,990,.09,'square',.07);setTimeout(()=>tone(1320,1760,.16,'square',.08),80);},
+  hit(){noiseBurst(.45,.26);tone(140,36,.5,'sawtooth',.2);},
+  boss(){tone(98,65,.7,'sawtooth',.16);setTimeout(()=>tone(98,65,.7,'sawtooth',.16),260);},
+  clear(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.22,'triangle',.14),i*110));},
+  over(){[392,330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,f*.94,.3,'triangle',.13),i*150));}
+};
+function syncSoundBtn(){$('soundBtn').textContent=muted?'SOUND OFF':'SOUND ON';}
+
+/* ---------- config: 100 levels, one progressive curve, no selector ---------- */
+const SKINS=[
+ {name:'Solar Gold',need:0,c1:'#fde68a',c2:'#f59e0b'},
+ {name:'Plasma Pink',need:15,c1:'#fbcfe8',c2:'#ec4899'},
+ {name:'Ion Mint',need:40,c1:'#a7f3d0',c2:'#10b981'},
+ {name:'Void Violet',need:80,c1:'#ddd6fe',c2:'#8b5cf6'},
+ {name:'Diamond Ice',need:140,c1:'#e0f2fe',c2:'#38bdf8'}
+];
+const BASE={normal:10,fast:20,armored:30,splitter:25,shard:10,golden:50};
+function levelCfg(l){
+  const boss=l%10===0;
+  const time=Math.round(36+Math.min(24,l*0.25))+(boss?12:0);
+  const target=Math.round((180+l*22+Math.floor(l/10)*80)/10)*10;
+  const spawn=Math.max(0.42,1.05-l*0.006)*(boss?1.5:1);
+  const speed=1+(l-1)*0.016;
+  const valueScale=1+(l-1)*0.03;
+  const fast=l>=4?Math.min(0.30,0.08+l*0.003):0;
+  const armored=l>=8?Math.min(0.26,0.06+l*0.003):0;
+  const splitter=l>=15?Math.min(0.20,0.05+l*0.002):0;
+  const bossHp=boss?10+Math.floor(l/2):0;
+  return {level:l,boss,time,target,spawn,speed,valueScale,fast,armored,splitter,bossHp};
+}
+function validateAll(){
+  const bad=[];let prevTarget=0,prevSpeed=0;
+  for(let l=1;l<=100;l++){const c=levelCfg(l);
+    if(l>1&&c.target<=prevTarget)bad.push(l+':target not monotonic');
+    if(c.speed<prevSpeed)bad.push(l+':speed drops');
+    if(c.time<36||c.time>84)bad.push(l+':time '+c.time);
+    if(c.spawn<0.4||c.spawn>1.7)bad.push(l+':spawn '+c.spawn);
+    // solvable: expected points from spawns (avg base 15, combo factor 1.35) + boss kill
+    const spawns=c.time/c.spawn;
+    let maxPts=spawns*15*c.valueScale*1.35;
+    if(c.boss)maxPts+=c.bossHp*8*c.valueScale+150*c.valueScale;
+    if(c.target>maxPts*0.62)bad.push(l+':unreachable target '+c.target+' vs est '+Math.round(maxPts));
+    if(l>=4&&c.fast<=0)bad.push(l+':fast missing');
+    if(l>=8&&c.armored<=0)bad.push(l+':armored missing');
+    if(l>=15&&c.splitter<=0)bad.push(l+':splitter missing');
+    if(l%10===0&&(!c.boss||c.bossHp<15))bad.push(l+':boss');
+    prevTarget=c.target;prevSpeed=c.speed;}
+  const c1=levelCfg(1),c100=levelCfg(100);
+  if(!(c100.target>c1.target*8))bad.push('curve too flat');
+  if(!(c100.speed>c1.speed*2))bad.push('speed curve too flat');
+  return {ok:bad.length===0,bad};
+}
+
+/* ---------- state ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+let mode='home'; // home | play | clear | over | pause
+let level=1,score=0,levelScore=0,hearts=3,cfg=levelCfg(1),timeLeft=0;
+let meteors=[],particles=[],floaters=[],rings=[],starsBg=[],buildings=[];
+let spawnT=0,combo=0,comboT=0,bestComboRun=0,shake=0,flash=0,elapsed=0;
+let boss=null,bossWarned=false,hintT=0;
+let fps=60,fpsFrames=0,fpsT=0;
+
+function resize(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=window.innerWidth;H=window.innerHeight;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  starsBg=[];for(let i=0;i<130;i++)starsBg.push({x:Math.random()*W,y:Math.random()*H*0.82,r:rnd(.6,1.9),tw:rnd(0,6.28)});
+  buildings=[];let x=-10;
+  while(x<W+20){const bw=rnd(34,64),bh=rnd(H*0.07,H*0.17);
+    const wins=[];const cols=Math.max(2,Math.floor(bw/13)),rows=Math.max(2,Math.floor(bh/16));
+    for(let cx=0;cx<cols;cx++)for(let cy=0;cy<rows;cy++)if(Math.random()<0.55)wins.push([cx,cy,Math.random()<0.85]);
+    buildings.push({x,w:bw,h:bh,wins,cols,rows});x+=bw+rnd(2,7);}
+}
+window.addEventListener('resize',resize);
+function groundY(){return H-Math.max(56,H*0.085);}
+
+function skin(){return SKINS[clamp(save.skin||0,0,SKINS.length-1)];}
+function refreshHome(){
+  $('record').textContent='BEST '+(save.best||0)+' · ★ '+totalStars()+(save.bestLevel?' · LEVEL '+save.bestLevel:'');
+  $('dailyLine').textContent=save.daily===todayStr()?'🛡️ Daily Shield earned today — come back tomorrow!':'🛡️ Daily Shield: clear any level today';
+  const row=$('skinRow');row.innerHTML='';
+  SKINS.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='skinBtn'+(i===(save.skin||0)?' sel':'')+(totalStars()<s.need?' lock':'');
+    b.style.background='linear-gradient(180deg,'+s.c1+','+s.c2+')';
+    b.textContent=totalStars()<s.need?'🔒':'';
+    b.title=s.name;
+    b.onclick=()=>{audio();
+      if(totalStars()>=s.need){save.skin=i;persist();}
+      $('skinName').textContent=s.name+(totalStars()<s.need?' — unlock at ★'+s.need+' (you have ★'+totalStars()+')':' — shield equipped');
+      refreshHome();};
+    row.appendChild(b);
+  });
+  $('skinName').textContent=skin().name+' shield · ★'+totalStars()+' total';
+}
+function show(id){['home','clearPanel','overPanel','pausePanel'].forEach(p=>$(p).classList.toggle('hidden',p!==id));}
+function syncHud(){
+  $('lvlPill').textContent='LEVEL '+level+(cfg.boss?' ☄️':'');
+  $('hearts').textContent='♥'.repeat(Math.max(0,hearts))+'♡'.repeat(Math.max(0,3-hearts));
+  $('timePill').textContent='⏱ '+Math.max(0,Math.ceil(timeLeft));
+  $('timePill').classList.toggle('warn',timeLeft<=8&&mode==='play');
+  $('scorePill').textContent=score;
+  $('bar').style.width=clamp(levelScore/cfg.target*100,0,100)+'%';
+  $('barText').textContent='BLASTED '+levelScore+' / '+cfg.target;
+}
+function startRun(){score=0;bestComboRun=0;save.runs=(save.runs||0)+1;persist();startLevel(1);}
+function startLevel(l){
+  level=l;cfg=levelCfg(l);levelScore=0;hearts=3;timeLeft=cfg.time;
+  meteors=[];particles=[];floaters=[];rings=[];combo=0;comboT=0;spawnT=0.25;shake=0;flash=0;
+  boss=null;bossWarned=false;hintT=l===1?3.2:0;$('combo').style.opacity=0;
+  if(cfg.boss){boss={x:W/2,y:-36,r:Math.min(64,W*0.16),hp:cfg.bossHp,maxHp:cfg.bossHp,vy:0,rot:0,vr:rnd(-.2,.2),seed:Math.random()*10};
+    bossWarned=true;$('bossWarn').style.opacity=1;sfx.boss();
+    setTimeout(()=>{$('bossWarn').style.opacity=0;},2200);}
+  mode='play';show(null);
+  $('hud').classList.remove('hidden');
+  $('hint').classList.toggle('hidden',l!==1);
+  syncHud();
+}
+function goHome(){
+  mode='home';boss=null;meteors=[];
+  $('hud').classList.add('hidden');$('hint').classList.add('hidden');$('combo').style.opacity=0;
+  show('home');refreshHome();
+}
+function levelClear(){
+  mode='clear';sfx.clear();
+  const starsEarned=1+(hearts>=2?1:0)+((hearts>=3||timeLeft>=cfg.time*0.25)?1:0);
+  save.stars=save.stars||[];
+  save.stars[level-1]=Math.max(save.stars[level-1]||0,starsEarned);
+  if(save.daily!==todayStr())save.daily=todayStr();
+  save.bestLevel=Math.max(save.bestLevel||0,level);
+  save.best=Math.max(save.best||0,score);
+  save.bestCombo=Math.max(save.bestCombo||0,bestComboRun);
+  persist();
+  $('clearTitle').textContent=cfg.boss?'☄️ DOOMSDAY ROCK DOWN!':'CITY SAVED!';
+  $('clearStars').innerHTML='★'.repeat(starsEarned)+'<span class="off">'+'★'.repeat(3-starsEarned)+'</span>';
+  $('clearStats').innerHTML='Level '+level+' cleared · Blasted '+levelScore+' / '+cfg.target+
+    '<br>Score '+score+' · Best combo x'+Math.max(1,bestComboRun)+' · Hearts '+'♥'.repeat(hearts)+
+    '<br>Next: Level '+(level+1)+' — target '+levelCfg(level+1).target+(levelCfg(level+1).boss?' · ☄️ BOSS':'');
+  $('hint').classList.add('hidden');
+  show('clearPanel');syncHud();
+}
+function gameOver(reason){
+  mode='over';sfx.over();
+  save.best=Math.max(save.best||0,score);
+  save.bestLevel=Math.max(save.bestLevel||0,level);
+  save.bestCombo=Math.max(save.bestCombo||0,bestComboRun);
+  persist();
+  try{if(sdk&&sdk.singlePlayer&&sdk.singlePlayer.actions)sdk.singlePlayer.actions.gameOver({score});}catch(e){}
+  $('overStats').innerHTML=reason+'<br>Reached Level '+level+' · Score '+score+' · Best '+(save.best||0)+
+    '<br>Your stars, shield skins and best record stay saved.<br>The next run starts again at Level 1.';
+  $('hint').classList.add('hidden');
+  show('overPanel');syncHud();
+}
+
+/* ---------- meteors ---------- */
+function spawnMeteor(forceType){
+  const roll=Math.random();
+  let type=forceType||'normal';
+  if(!forceType){
+    if(Math.random()<0.035)type='golden';
+    else if(roll<cfg.splitter)type='splitter';
+    else if(roll<cfg.splitter+cfg.armored)type='armored';
+    else if(roll<cfg.splitter+cfg.armored+cfg.fast)type='fast';
+  }
+  const baseR=type==='fast'?15:type==='armored'?27:type==='splitter'?26:type==='golden'?18:22;
+  const r=baseR*rnd(.85,1.2)*clamp(Math.min(W,H)/420,.8,1.25);
+  const fall=(H*0.16)*cfg.speed*(type==='fast'?1.55:type==='golden'?0.85:1)*rnd(.85,1.2);
+  meteors.push({x:rnd(r+6,Math.max(r+7,W-r-6)),y:-r-8,r,type,
+    vx:rnd(-26,26),vy:fall,hp:type==='armored'?2:1,rot:rnd(0,6.28),vr:rnd(-1.4,1.4),seed:Math.random()*10,trail:[]});
+}
+function explode(x,y,color,n,power){
+  for(let i=0;i<n;i++){const a=rnd(0,6.283),sp=rnd(40,power||260);
+    particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:rnd(.35,.85),t:0,r:rnd(2,5),color});}
+  rings.push({x,y,r:6,vr:215,t:0,life:.3,color});
+}
+function addFloater(x,y,text,color){floaters.push({x,y,text,color:color||'#fde68a',t:0});}
+function award(base,x,y,label){
+  combo=comboT>0?combo+1:1;comboT=1.6;bestComboRun=Math.max(bestComboRun,combo);
+  const mult=1+Math.min(4,Math.floor(combo/4))*0.5;
+  const pts=Math.round(base*cfg.valueScale*mult/5)*5||Math.round(base*cfg.valueScale*mult);
+  score+=pts;levelScore+=pts;
+  addFloater(x,y,(label?label+' ':'')+'+'+pts,mult>1?'#fbbf24':'#fff');
+  if(combo>=4){$('combo').textContent='🔥 COMBO x'+combo+' · points x'+mult.toFixed(1);$('combo').style.opacity=1;}
+  syncHud();
+  return pts;
+}
+function blastMeteor(m,idx){
+  if(m.type==='armored'&&m.hp>1){m.hp--;sfx.crack();explode(m.x,m.y,'#cbd5e1',10,170);addFloater(m.x,m.y-m.r,'CRACKED!','#e2e8f0');return;}
+  meteors.splice(idx,1);
+  sfx.blast();
+  const color=m.type==='golden'?'#fde68a':m.type==='splitter'?'#a78bfa':m.type==='armored'?'#94a3b8':m.type==='fast'?'#38bdf8':'#fb923c';
+  explode(m.x,m.y,color,m.type==='golden'?34:22,300);
+  if(m.type==='golden'){timeLeft+=4;sfx.golden();award(BASE.golden,m.x,m.y,'⏱+4s');}
+  else if(m.type==='splitter'){
+    award(BASE.splitter,m.x,m.y,'SPLIT!');
+    for(const dir of[-1,1])meteors.push({x:m.x+dir*m.r*.7,y:m.y,r:m.r*.55,type:'shard',
+      vx:dir*rnd(50,95),vy:m.vy*.92,hp:1,rot:rnd(0,6.28),vr:rnd(-2.4,2.4),seed:Math.random()*10,trail:[]});
+  }
+  else award(BASE[m.type]||10,m.x,m.y,'');
+  if(levelScore>=cfg.target&&mode==='play')levelClear();
+}
+function blastBoss(){
+  if(!boss)return;
+  boss.hp--;sfx.crack();explode(boss.x+rnd(-boss.r,boss.r)*.6,boss.y+rnd(-boss.r,boss.r)*.6,'#fca5a5',12,220);
+  award(8,boss.x,boss.y-boss.r-6,'');
+  if(boss.hp>0&&levelScore>=cfg.target&&mode==='play'){levelClear();return;}
+  if(boss.hp<=0){
+    const bx=boss.x,by=boss.y;boss=null;shake=Math.max(shake,14);flash=1;
+    explode(bx,by,'#f97316',70,420);explode(bx,by,'#fde68a',44,320);
+    award(150,bx,by,'☄️ DOWN!');
+    if(levelScore>=cfg.target&&mode==='play')levelClear();
+  }
+  syncHud();
+}
+function cityHit(m){
+  hearts--;combo=0;comboT=0;$('combo').style.opacity=0;
+  shake=16;flash=1;sfx.hit();
+  explode(m.x,groundY()-6,'#ef4444',36,340);
+  addFloater(m.x,groundY()-54,'💥 -1 ♥','#fca5a5');
+  syncHud();
+  if(hearts<=0)gameOver('The meteors smashed the city shield.');
+}
+function tapAt(x,y){
+  if(mode!=='play')return false;
+  audio();
+  if(boss&&Math.hypot(x-boss.x,y-boss.y)<=boss.r+16){blastBoss();return true;}
+  let best=-1,bestD=1e9;
+  meteors.forEach((m,i)=>{const d=Math.hypot(x-m.x,y-m.y);
+    if(d<=Math.max(m.r+16,36)&&d<bestD){bestD=d;best=i;}});
+  if(best>=0){blastMeteor(meteors[best],best);return true;}
+  rings.push({x,y,r:4,vr:200,t:0,life:.3,color:'rgba(147,197,253,.9)'});
+  return false;
+}
+function blastLowest(){
+  if(mode!=='play')return false;
+  if(boss&&(!meteors.length||boss.y>Math.max(...meteors.map(m=>m.y)))){blastBoss();return true;}
+  if(!meteors.length)return false;
+  let bi=0;meteors.forEach((m,i)=>{if(m.y>meteors[bi].y)bi=i;});
+  blastMeteor(meteors[bi],bi);return true;
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  elapsed+=dt;
+  if(mode==='home'){ // ambient shower behind the menu
+    spawnT-=dt;
+    if(spawnT<=0){spawnT=rnd(.5,1.1);spawnMeteor(Math.random()<.12?'golden':'normal');}
+    meteors.forEach(m=>{m.x+=m.vx*dt;m.y+=m.vy*.55*dt;m.rot+=m.vr*dt;});
+    meteors=meteors.filter(m=>m.y<H+60);
+  }
+  if(mode==='play'){
+    timeLeft-=dt;
+    if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').classList.add('hidden');}
+    if(comboT>0){comboT-=dt;if(comboT<=0){combo=0;$('combo').style.opacity=0;}}
+    spawnT-=dt;
+    if(spawnT<=0){spawnT=cfg.spawn*rnd(.75,1.25);spawnMeteor();}
+    if(boss){
+      const targetY=H*0.30;
+      boss.y+=clamp((targetY-boss.y)*dt*1.15,-60*dt,150*dt)+Math.sin(elapsed*1.3)*8*dt;
+      boss.x=W/2+Math.sin(elapsed*0.55)*W*0.20;
+      boss.rot+=boss.vr*dt;
+      if(boss.y+boss.r>=groundY()){const b=boss;boss=null;cityHit({x:b.x});if(mode==='play'){boss=b;boss.y=H*0.16;boss.hp=Math.max(1,Math.ceil(boss.hp/2));}}
+    }
+    for(let i=meteors.length-1;i>=0;i--){const m=meteors[i];
+      m.trail.push({x:m.x,y:m.y});if(m.trail.length>9)m.trail.shift();
+      m.x+=m.vx*dt;m.y+=m.vy*dt;m.rot+=m.vr*dt;
+      if(m.x<m.r){m.x=m.r;m.vx=Math.abs(m.vx);}if(m.x>W-m.r){m.x=W-m.r;m.vx=-Math.abs(m.vx);}
+      if(m.y+m.r*0.55>=groundY()){meteors.splice(i,1);if(m.type!=='golden')cityHit(m);else addFloater(m.x,groundY()-40,'comet lost','#fde68a');if(mode!=='play')return;}
+    }
+    if(timeLeft<=0&&mode==='play'){timeLeft=0;syncHud();
+      if(levelScore>=cfg.target)levelClear();
+      else gameOver('Time ran out at '+levelScore+' / '+cfg.target+' blasted.');}
+    if(Math.floor(timeLeft*4)!==Math.floor((timeLeft+dt)*4))syncHud();
+  }
+  particles.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;});
+  particles=particles.filter(p=>p.t<p.life);
+  rings.forEach(r=>{r.t+=dt;r.r+=r.vr*dt;});
+  rings=rings.filter(r=>r.t<r.life);
+  floaters.forEach(f=>{f.t+=dt;f.y-=46*dt;});
+  floaters=floaters.filter(f=>f.t<1.05);
+  shake=Math.max(0,shake-dt*46);flash=Math.max(0,flash-dt*2.6);
+}
+
+/* ---------- draw ---------- */
+function drawMeteor(m){
+  // fiery trail
+  for(let i=0;i<m.trail.length;i++){const t=m.trail[i],k=i/m.trail.length;
+    ctx.beginPath();ctx.arc(t.x,t.y-m.r*.4,m.r*.62*k,0,6.283);
+    ctx.fillStyle=m.type==='golden'?'rgba(253,224,71,'+(0.16*k)+')':'rgba(249,115,22,'+(0.20*k)+')';ctx.fill();}
+  ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.rot);
+  const g=ctx.createRadialGradient(-m.r*.35,-m.r*.35,m.r*.15,0,0,m.r*1.25);
+  if(m.type==='golden'){g.addColorStop(0,'#fff7cc');g.addColorStop(.55,'#fbbf24');g.addColorStop(1,'#b45309');}
+  else if(m.type==='armored'){g.addColorStop(0,'#e2e8f0');g.addColorStop(.55,'#64748b');g.addColorStop(1,'#1e293b');}
+  else if(m.type==='splitter'||m.type==='shard'){g.addColorStop(0,'#ede9fe');g.addColorStop(.55,'#8b5cf6');g.addColorStop(1,'#4c1d95');}
+  else if(m.type==='fast'){g.addColorStop(0,'#e0f2fe');g.addColorStop(.55,'#38bdf8');g.addColorStop(1,'#075985');}
+  else{g.addColorStop(0,'#ffedd5');g.addColorStop(.5,'#f97316');g.addColorStop(1,'#7c2d12');}
+  ctx.beginPath();
+  for(let i=0;i<9;i++){const a=i/9*6.283,rr=m.r*(0.82+0.24*Math.abs(Math.sin(m.seed+i*2.7)));
+    const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+  ctx.closePath();ctx.fillStyle=g;
+  ctx.shadowColor=m.type==='golden'?'rgba(251,191,36,.95)':'rgba(249,115,22,.8)';ctx.shadowBlur=18;
+  ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(0,0,0,.28)';
+  [[-.3,-.15,.2],[.28,.22,.15],[.05,-.42,.12]].forEach(c=>{ctx.beginPath();ctx.arc(c[0]*m.r,c[1]*m.r,c[2]*m.r,0,6.283);ctx.fill();});
+  if(m.type==='armored'){
+    ctx.strokeStyle='rgba(226,232,240,.9)';ctx.lineWidth=Math.max(2,m.r*.1);
+    ctx.beginPath();ctx.arc(0,0,m.r*.78,0,6.283);ctx.stroke();
+    if(m.hp===1){ctx.strokeStyle='#0f172a';ctx.lineWidth=2.4;ctx.beginPath();
+      ctx.moveTo(-m.r*.5,-m.r*.6);ctx.lineTo(-m.r*.1,-m.r*.1);ctx.lineTo(-m.r*.35,m.r*.35);ctx.lineTo(m.r*.15,m.r*.65);ctx.stroke();}
+  }
+  if(m.type==='golden'){ctx.fillStyle='#fff';ctx.font='900 '+Math.round(m.r*1.05)+'px system-ui';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',0,1);}
+  ctx.restore();
+}
+function draw(){
+  ctx.save();
+  if(shake>0)ctx.translate(rnd(-shake,shake)*.5,rnd(-shake,shake)*.5);
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#05071f');sky.addColorStop(.55,'#101a4d');sky.addColorStop(.85,'#3b1d5e');sky.addColorStop(1,'#5b21b6');
+  ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H+40);
+  // nebula glows
+  [[W*.18,H*.2,W*.42,'rgba(59,130,246,.20)'],[W*.85,H*.34,W*.38,'rgba(236,72,153,.14)'],[W*.55,H*.62,W*.5,'rgba(249,115,22,.10)']]
+    .forEach(n=>{const g=ctx.createRadialGradient(n[0],n[1],0,n[0],n[1],n[2]);
+      g.addColorStop(0,n[3]);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);});
+  // stars
+  starsBg.forEach(s=>{ctx.globalAlpha=.45+.5*Math.abs(Math.sin(elapsed*1.6+s.tw));
+    ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();});
+  ctx.globalAlpha=1;
+  // moon
+  const mx=W*.84,my=H*.12,mr=clamp(Math.min(W,H)*.055,20,38);
+  const mg=ctx.createRadialGradient(mx-mr*.3,my-mr*.3,mr*.2,mx,my,mr*1.2);
+  mg.addColorStop(0,'#ffffff');mg.addColorStop(1,'#cbd5e1');
+  ctx.beginPath();ctx.arc(mx,my,mr,0,6.283);ctx.fillStyle=mg;
+  ctx.shadowColor='rgba(224,242,254,.9)';ctx.shadowBlur=26;ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(100,116,139,.35)';
+  [[-.3,.1,.18],[.25,-.25,.13],[.1,.38,.1]].forEach(c=>{ctx.beginPath();ctx.arc(mx+c[0]*mr,my+c[1]*mr,c[2]*mr,0,6.283);ctx.fill();});
+  // meteors + boss
+  meteors.forEach(drawMeteor);
+  if(boss){
+    drawMeteor({x:boss.x,y:boss.y,r:boss.r,type:'boss',rot:boss.rot,seed:boss.seed,trail:[],hp:9});
+    const bw=Math.min(W*.72,380),bx=W/2-bw/2,by=Math.max(74,H*.085);
+    ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.roundRect(bx,by,bw,20,10);ctx.fill();
+    const hg=ctx.createLinearGradient(bx,0,bx+bw,0);hg.addColorStop(0,'#ef4444');hg.addColorStop(1,'#f97316');
+    ctx.fillStyle=hg;ctx.beginPath();ctx.roundRect(bx+2,by+2,(bw-4)*clamp(boss.hp/boss.maxHp,0,1),16,8);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='900 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('☄️ DOOMSDAY ROCK '+boss.hp+' / '+boss.maxHp,W/2,by+10.5);
+  }
+  // shield dome
+  const gy=groundY(),sk=skin();
+  ctx.beginPath();ctx.ellipse(W/2,gy+6,W*.58,H*.30,0,Math.PI,2*Math.PI);
+  ctx.strokeStyle=sk.c2;ctx.globalAlpha=.34+.14*Math.sin(elapsed*2.4);ctx.lineWidth=3;
+  ctx.shadowColor=sk.c1;ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;
+  // city
+  buildings.forEach(b=>{
+    const bg=ctx.createLinearGradient(0,gy-b.h,0,gy);
+    bg.addColorStop(0,'#1e2447');bg.addColorStop(1,'#0a0d26');
+    ctx.fillStyle=bg;ctx.fillRect(b.x,gy-b.h,b.w,b.h+8);
+    ctx.fillStyle='rgba(147,197,253,.35)';ctx.fillRect(b.x,gy-b.h,b.w,2.5);
+    b.wins.forEach(w=>{
+      const wx=b.x+5+w[0]*(b.w-9)/b.cols,wy=gy-b.h+7+w[1]*(b.h-12)/b.rows;
+      ctx.fillStyle=w[2]?'rgba(253,224,71,.92)':'rgba(125,211,252,.75)';
+      ctx.fillRect(wx,wy,4.6,6.4);});
+  });
+  ctx.fillStyle='#070918';ctx.fillRect(-20,gy+8,W+40,H-gy);
+  ctx.fillStyle=sk.c2;ctx.globalAlpha=.75;ctx.fillRect(-20,gy+8,W+40,2.5);ctx.globalAlpha=1;
+  // particles / rings / floaters
+  particles.forEach(p=>{ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();});
+  ctx.globalAlpha=1;
+  rings.forEach(r=>{ctx.globalAlpha=(1-r.t/r.life)*.9;ctx.strokeStyle=r.color;ctx.lineWidth=3.5;
+    ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.283);ctx.stroke();});
+  ctx.globalAlpha=1;
+  floaters.forEach(f=>{ctx.globalAlpha=1-f.t/1.05;ctx.fillStyle=f.color;
+    ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=5;ctx.fillText(f.text,f.x,f.y);ctx.shadowBlur=0;});
+  ctx.globalAlpha=1;
+  if(flash>0){ctx.fillStyle='rgba(239,68,68,'+(flash*.22)+')';ctx.fillRect(-20,-20,W+40,H+40);}
+  // vignette
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+let lastT=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  fpsFrames++;fpsT+=dt;if(fpsT>=.5){fps=Math.round(fpsFrames/fpsT);fpsFrames=0;fpsT=0;}
+  if(mode!=='pause')update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown',e=>{e.preventDefault();tapAt(e.clientX,e.clientY);});
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();audio();
+    if(mode==='home')startRun();else if(mode==='clear')startLevel(level+1);else blastLowest();}
+  if(e.code==='KeyP'||e.code==='Escape'){if(mode==='play')pauseGame();else if(mode==='pause')resumeGame();}
+  if(e.code==='Enter'&&mode==='home')startRun();
+});
+function pauseGame(){if(mode!=='play')return;mode='pause';show('pausePanel');}
+function resumeGame(){if(mode!=='pause')return;mode='play';show(null);lastT=performance.now();}
+$('playBtn').onclick=()=>{audio();startRun();};
+$('nextBtn').onclick=()=>{audio();startLevel(level+1);};
+$('againBtn').onclick=()=>{audio();startRun();};
+$('clearHomeBtn').onclick=goHome;$('overHomeBtn').onclick=goHome;$('pauseHomeBtn').onclick=goHome;
+$('pauseBtn').onclick=pauseGame;$('resumeBtn').onclick=resumeGame;
+$('soundBtn').onclick=()=>{muted=!muted;syncSoundBtn();if(!muted)audio();};
+
+/* ---------- test hooks ---------- */
+window.__game={
+  get mode(){return mode;},get level(){return level;},get hearts(){return hearts;},
+  get score(){return score;},get levelScore(){return levelScore;},get cfg(){return cfg;},
+  get meteorCount(){return meteors.length;},get fps(){return fps;},
+  get timeLeft(){return timeLeft;},get combo(){return combo;},
+  get bossHp(){return boss?boss.hp:0;},
+  levelCfg,validateAll,startRun,startLevel,tapAt,blastLowest,goHome,
+  meteors:()=>meteors.map(m=>({x:m.x,y:m.y,r:m.r,type:m.type,hp:m.hp})),
+  bossPos:()=>boss?{x:boss.x,y:boss.y,r:boss.r,hp:boss.hp}:null,
+  spawnType:t=>{spawnMeteor(t);return meteors[meteors.length-1].type;},
+  setTimeLeft:v=>{timeLeft=v;syncHud();},
+  damageCity:()=>{cityHit({x:W/2});},
+  save:()=>JSON.parse(JSON.stringify(save))
+};
+
+resize();refreshHome();syncSoundBtn();initSDK();
+requestAnimationFrame(loop);
+</script>
+</body></html>
